@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.env
+
+# Build / generated
+_site/
+*.pdf
+paper/main.pdf
+paper/figures/*.pdf
+
+# Experiments
+experiments/runs/*.log
+# results.jsonl committed for reproducibility
+data/raw/
+
+# OS
+.DS_Store
+Thumbs.db
