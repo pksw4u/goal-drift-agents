@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below."
+title: "How Long Loops Loosen Intent: Measuring and Modeling Goal Drift in Agentic Systems"
+authors:
+  - family-names: Sahu
+    given-names: Pramod
+    affiliation: "BareBrain AI Labs"
+date-released: "2026-12-12"
+version: 0.1.0
+keywords:
+  - AI agents
+  - agent safety
+  - goal drift
+  - non-adversarial failure
+  - agentic loop
+license: CC-BY-4.0
