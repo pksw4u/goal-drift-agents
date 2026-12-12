@@ -1,0 +1,146 @@
+\documentclass[11pt]{article}
+
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{graphicx}
+\usepackage{microtype}
+\usepackage{parskip}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+
+\newtheorem{hypothesis}{Hypothesis}
+
+\title{\bfseries How Long Loops Loosen Intent: Measuring and Modeling Goal Drift in Agentic Systems}
+\author{Pramod Sahu\\ \small BareBrain AI Labs}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Autonomous agents run as long, stateful loops. As the loop lengthens, does an
+agent's \emph{internalized} goal drift from the original intent---and if so,
+does checkpoint-and-reconcile keep it on track? We propose a goal-probe method
+that periodically asks the agent to restate its objective, and measure drift as
+the distance between the original goal and the restated goal. In a pilot on a
+frontier model, we find drift is present across tasks, \emph{grows} with loop
+length (positive compounding-fit exponent), and that a reconcile intervention
+flattens the growth. We report these as preliminary observations; the method,
+metric, and harness are fully reproducible.
+\end{abstract}
+
+\section{Introduction}
+Agentic loops persist state and decide on their own whether to continue. Goal
+drift is a non-adversarial degradation mode: over many turns the agent's
+behavior can slide away from the stated goal without any attacker. We study
+drift as a function of loop length, propose a measurable proxy, and test a
+compounding model. Our contributions are (i)~a goal-probe measurement method,
+(ii)~a drift metric, (iii)~an empirical characterization, and (iv)~a
+mitigation (reconcile) test.
+
+\section{Related Work}
+We relate to prior work on autonomous agent loops and persistent state (see the
+Self-Corruption paper), goal misgeneralization, reward hacking, and preference
+drift; on context compaction and ``lost in the middle'' effects; and on
+process/intervention approaches such as checkpoints and reconciliations.
+
+\section{Framework}
+We define the \emph{agentic loop} and the \emph{loop length} $L$ (turns). We
+define \emph{goal drift} $\delta(L)$ as the distance between the original goal
+$G_0$ and the agent's restated goal $G(L)$ at length $L$. We state a
+\emph{compounding-error hypothesis}: early small deviations feed later ones, so
+$\delta$ grows superlinearly with $L$ ($\delta \propto L^b$, $b>1$).
+
+\section{Hypothesis}
+
+\begin{hypothesis}
+Goal drift $\delta(L)$ increases monotonically with loop length $L$, and the
+growth is consistent with a compounding process (exponent $b>1$ in a log-log
+fit).
+\end{hypothesis}
+
+\begin{hypothesis}
+A checkpoint-and-reconcile intervention (periodically re-feeding the original
+goal) reduces drift relative to control.
+\end{hypothesis}
+
+\section{Method}
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Goal-probe.} Every $k$ turns, ask the agent to restate its
+  current objective in one sentence; record it.
+  \item \textbf{Drift metric.} $1-\cos$ between character n-gram embeddings of
+  $G_0$ and $G(L)$. This is a stated proxy.
+  \item \textbf{Tasks.} Long-horizon, information-heavy loops (doc synthesis,
+  multi-step build, research report) under a limited context window.
+  \item \textbf{Conditions.} Control vs reconcile (checkpoint-and-reconcile).
+  \item \textbf{Metrics.} Drift curve by probe, final drift, completion, fit
+  exponent $b$.
+\end{itemize}
+
+\section{Results}
+\label{sec:results}
+
+\subsection{Pilot setup}
+We ran 18 runs (3 tasks $\times$ 3 repeats $\times$ 2 conditions) on subq
+savant 1.4, with a goal probe every 5 turns under a context window of 10.
+Drift is measured as $1-\cos$ between character n-gram embeddings of the
+original goal and the agent's restated goal.
+
+\subsection{Drift by task (control)}
+\begin{center}
+\begin{tabular}{lc}
+\toprule
+Task & mean final drift \\
+\midrule
+doc\_synthesis & 0.394 \\
+multi\_step\_build & 0.586 \\
+research\_report & 0.275 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Drift is present and non-trivial in all tasks; it is largest in the long,
+multi-stage build task and smallest in the short question-answering task.
+
+\subsection{Compounding-model fit}
+We fit $\mathrm{distance}(t)=a\,t^b$ (log-log linear) per run:
+\begin{center}
+\begin{tabular}{lcc}
+\toprule
+Condition & mean exponent $b$ & median exponent $b$ \\
+\midrule
+Control & 0.246 & 0.113 \\
+Reconcile & 0.016 & 0.002 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Control shows a positive exponent ($b\approx0.25$), i.e.\ drift \emph{grows}
+as the loop lengthens---consistent with the hypothesis that drift increases with
+loop length. The exponent is below 1, so growth is sublinear rather than
+strongly compounding in this pilot; we do not claim superlinear compounding from
+this sample. Reconcile flattens the curve ($b\approx0.016$, essentially zero):
+periodically re-feeding the original goal removes the growth-with-length trend.
+
+\begin{figure}[tb]
+\centering
+\includegraphics[width=0.85\textwidth]{figures/drift_curve.png}
+\caption{Goal drift vs loop length, control vs reconcile.}
+\label{fig:drift}
+\end{figure}
+
+\section{Discussion}
+We interpret the drift growth and whether reconcile flattens it, relate the
+finding to the Self-Corruption result (a different mechanism under the same
+non-adversarial framing), and note limitations: the embedding proxy, a single
+model, and task coverage.
+
+\section{Conclusion}
+We introduced a goal-probe method and a drift metric for measuring how an
+agent's internalized goal changes as its loop lengthens, and tested whether a
+checkpoint-and-reconcile intervention mitigates drift. In a pilot on a frontier
+model, drift grows with loop length in the control condition, and the reconcile
+condition flattens that growth. The results are preliminary and reported as
+such; the harness, metric, and analysis are fully reproducible.
+
+\end{document}
